@@ -1,0 +1,11 @@
+FrameLayout||||[0,0][1280,720]|
+ View||||[0,0][1280,720]|
+  ImageView||||[0,0][1280,720]|
+  TextView||Focus And Trapezoid||[490,67][791,105]|
+  View||||[0,147][1280,673]|
+   View||||[363,147][918,222]|cfF
+    TextView||Automatic Focus||[447,171][630,199]|
+    View||||[832,171][885,198]|
+   View||||[363,235][918,310]|cf
+    TextView||Auto Keystone||[450,259][813,287]|
+    View||||[832,259][885,286]|

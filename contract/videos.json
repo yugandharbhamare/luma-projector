@@ -1,0 +1,92 @@
+[
+  {
+    "id": "sample-part-1",
+    "title": "Elephants Dream",
+    "short_title": "Sample Film Part 1",
+    "channel": "Blender",
+    "youtube_id": "TLkA0RELQ1g",
+    "verified": true,
+    "verified_how": "Example only. Title and channel read from YouTube oEmbed on 2026-12-28. Replace with your own video"
+  },
+  {
+    "id": "sample-part-2",
+    "title": "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film",
+    "short_title": "Sample Film Part 2",
+    "channel": "Blender",
+    "youtube_id": "aqz-KE-bpKQ",
+    "verified": true,
+    "verified_how": "Example only. Title and channel read from YouTube oEmbed on 2026-12-28. Replace with your own video"
+  },
+  {
+    "id": "sample-part-3",
+    "title": "Sintel - Open Movie by Blender Foundation",
+    "short_title": "Sample Film Part 3",
+    "channel": "Blender",
+    "youtube_id": "eRsGyueVLvQ",
+    "verified": true,
+    "verified_how": "Example only. Title and channel read from YouTube oEmbed on 2026-12-28. Replace with your own video"
+  },
+  {
+    "id": "sample-part-4",
+    "title": "Tears of Steel - Blender VFX Open Movie",
+    "short_title": "Sample Film Part 4",
+    "channel": "Blender",
+    "youtube_id": "R6MlUcmOul8",
+    "verified": true,
+    "verified_how": "Example only. Title and channel read from YouTube oEmbed on 2026-12-28. Replace with your own video"
+  },
+  {
+    "id": "sample-part-5",
+    "title": "Cosmos Laundromat - First Cycle. Official Blender Foundation release.",
+    "short_title": "Sample Film Part 5",
+    "channel": "Blender",
+    "youtube_id": "Y-rmzh0PI3c",
+    "verified": true,
+    "verified_how": "Example only. Title and channel read from YouTube oEmbed on 2026-12-28. Replace with your own video"
+  },
+  {
+    "id": "sample-part-6",
+    "title": "Glass Half - Blender animated cartoon",
+    "short_title": "Sample Film Part 6",
+    "channel": "Blender",
+    "youtube_id": "lqiN98z6Dak",
+    "verified": true,
+    "verified_how": "Example only. Title and channel read from YouTube oEmbed on 2026-12-28. Replace with your own video"
+  },
+  {
+    "id": "sample-part-7",
+    "title": "Coffee Run - Blender Open Movie",
+    "short_title": "Sample Film Part 7",
+    "channel": "Blender Studio",
+    "youtube_id": "PVGeM40dABA",
+    "verified": true,
+    "verified_how": "Example only. Title and channel read from YouTube oEmbed on 2026-12-28. Replace with your own video"
+  },
+  {
+    "id": "sample-part-8",
+    "title": "Sprite Fright - Blender Open Movie",
+    "short_title": "Sample Film Part 8",
+    "channel": "Blender Studio",
+    "youtube_id": "_cMxraX_5RE",
+    "verified": true,
+    "verified_how": "Example only. Title and channel read from YouTube oEmbed on 2026-12-28. Replace with your own video"
+  },
+  {
+    "id": "sample-final",
+    "title": "CHARGE - Blender Open Movie",
+    "short_title": "the final sample film",
+    "channel": "Blender Studio",
+    "youtube_id": "UXqq0ZvbOnk",
+    "verified": true,
+    "verified_how": "Example only. Title and channel read from YouTube oEmbed on 2026-12-28. Replace with your own video"
+  },
+  {
+    "id": "sample-complete",
+    "title": "WING IT! - Blender Open Movie",
+    "short_title": "the complete sample film",
+    "channel": "Blender Studio",
+    "youtube_id": "u9lj-c29dxI",
+    "verified": true,
+    "verified_how": "Example only. Title and channel read from YouTube oEmbed on 2026-12-28. Replace with your own video"
+  }
+]

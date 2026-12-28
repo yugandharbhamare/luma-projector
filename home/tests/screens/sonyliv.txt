@@ -1,0 +1,18 @@
+FrameLayout||||[0,0][1280,720]|
+ RecyclerView|container_list|||[0,0][1280,720]|fs
+  RecyclerView|spotlight_list_row_view|||[214,455][987,558]|fs
+   FrameLayout||||[214,455][367,546]|cf
+    ImageView|iv_play_indicator||Play Now|[217,518][240,541]|
+   FrameLayout||||[367,455][522,546]|cfF
+    TextView|tvContentTitle|Indian Idol - Legends Return||[372,460][517,541]|
+    ImageView|iv_play_indicator||Play Now|[372,518][395,541]|
+   FrameLayout||||[522,455][677,546]|cf
+    ImageView|iv_play_indicator||Play Now|[527,518][550,541]|
+   FrameLayout||||[677,455][832,546]|cf
+    ImageView|iv_card_main_image|||[682,460][827,541]|
+  LinearLayout||||[0,558][1280,720]|
+   ViewGroup|headerRow|||[70,595][1280,632]|
+    TextView|row_header|Trending In India Today||[95,599][303,629]|
+   RecyclerView|row_content||Trending In India Today|[0,644][1280,720]|fs
+    FrameLayout||||[95,644][313,720]|cf
+     ImageView|main_image|||[153,644][313,720]|

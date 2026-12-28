@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Luma</string>
+    <string name="home_name">Luma Home</string>
+    <string name="version">0.27</string>
+    <string name="access_name">Luma: Home button and phone remote</string>
+    <string name="access_summary">Opens Luma when the projector\'s own Home appears. Also presses arrows, OK and Back when you use an added phone as the remote, or when Claude or ChatGPT does and you allowed it under Connections. This part cannot read the screen.</string>
+    <string name="screen_name">Luma: search and marker in other apps</string>
+    <string name="screen_summary">Lets an added phone search inside the app that is open, and frames the selected item while the phone is used as the remote. Claude and ChatGPT can type here only if you allow it under Connections. For this, Luma looks at the screen while the phone\'s remote is open, or when an assistant asks for something. The phone is told where the choices are, but not what they say. Claude and ChatGPT are told which app is open, and what the screen says only if you switch on Reading the screen for them under Connections. It stores nothing, leaves out pages that ask for passwords or payments, and does not type on pages that ask for passwords or payments.</string>
+    <string name="developer">Developer options</string>
+    <string name="allow_screen">Allow search in other apps</string>
+    <string name="wallpaper">Wallpaper</string>
+    <string name="photo_next">Next place</string>
+    <string name="photo_keep">Keep this place</string>
+    <string name="photo_change">Change every 30 minutes</string>
+    <string name="photo_loading">Finding the next place…</string>
+    <string name="photo_none">No new photo could be loaded. Check the internet connection.</string>
+    <string name="all_apps">All Apps</string>
+    <string name="hdmi">HDMI</string>
+    <string name="settings">Settings</string>
+    <string name="use_stock_home">Choose it here. Press Home to return to Luma.</string>
+    <string name="cannot_open">This app could not be opened.</string>
+    <string name="add">Add to Home</string>
+    <string name="remove">Remove from Home</string>
+    <string name="move_left">Move left</string>
+    <string name="move_right">Move right</string>
+    <string name="home_full">Home has room for 6 apps. Remove one first.</string>
+    <string name="empty">Open All Apps, then hold OK on an app to add it here.</string>
+    <string name="media_name">Luma: pause and resume</string>
+    <string name="phones">Connections</string>
+    <string name="phones_how">Point your phone\'s camera at the QR code, on the same Wi-Fi. It opens the remote and adds your phone. There is nothing to type.</string>
+    <string name="phones_by_hand">Or type this code at %1$s, or in Claude or ChatGPT:</string>
+    <string name="phones_scan">Code to scan with your phone\'s camera</string>
+    <string name="phones_added">Added connections (%1$d)</string>
+    <string name="phones_list">Added connections</string>
+    <string name="phones_list_how">Choose one to remove it, or to set what Claude or ChatGPT may do.</string>
+    <string name="phone_used">Last used %1$s</string>
+    <string name="phone_used_now">In use now</string>
+    <string name="phone_unused">Not used lately</string>
+    <string name="phones_port_busy">Another app is using Luma\'s connection. In Luma Probe, turn the receiver off with button 5, then open this page again.</string>
+    <string name="phones_allow_media">Allow pause and resume</string>
+    <string name="phones_no_settings">Turn on "Luma: pause and resume" under notification access in the projector\'s settings.</string>
+    <string name="phone_remove">Remove this phone</string>
+    <string name="phone_keep">Keep it</string>
+    <!-- Luma's own relay, set up with the owner's approval. If this is empty, the switch is hidden. -->
+    <string name="relay" translatable="false"></string>
+    <string name="right_navigate_on">Arrows and typing: on</string>
+    <string name="right_navigate_off">Arrows and typing: off</string>
+    <string name="right_see_on">Reading the screen: on</string>
+    <string name="right_see_off">Reading the screen: off</string>
+    <string name="right_home_on">Wallpaper: on</string>
+    <string name="right_home_off">Wallpaper: off</string>
+    <string name="right_cast_on">Casting your Mac: on</string>
+    <string name="right_cast_off">Casting your Mac: off</string>
+    <string name="mac_here">Mac, connected now</string>
+    <string name="mac_away">Mac, not connected</string>
+    <string name="mac_remove">Remove this Mac</string>
+    <string name="away_off">Claude and ChatGPT away from home: off</string>
+    <string name="away_on">Claude and ChatGPT away from home: on</string>
+    <string name="away_about">Turn on to use Claude or ChatGPT when your phone is on another network.</string>
+    <string name="away_connecting">Connecting…</string>
+    <string name="away_ready">Connected.</string>
+    <string name="receiver_on">Luma is ready for your phone</string>
+    <color name="background">#0A0D18</color>
+    <style name="Luma" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

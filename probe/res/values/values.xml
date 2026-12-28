@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Luma Probe</string>
+    <string name="home_name">Luma Probe (Home test)</string>
+    <string name="media_name">Luma Probe: playback status</string>
+    <string name="navigation_name">Luma Probe: arrow keys</string>
+    <string name="navigation_summary">Lets the probe send arrows, OK, Back and Home. With button 23 on, Android also tells it when the projector\'s own Home appears. It cannot read the screen.</string>
+    <color name="background">#0B0F14</color>
+    <style name="Probe" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+</resources>

@@ -1,0 +1,5 @@
+[
+  { "id": "verified-example", "title": "Example Video", "channel": "Example Channel", "youtube_id": "AAAAAAAAAAA", "verified": true },
+  { "id": "unverified-example", "title": "Unchecked Video", "channel": null, "youtube_id": "BBBBBBBBBBB", "verified": false },
+  { "id": "missing-id-example", "title": "No ID Yet", "channel": null, "youtube_id": null, "verified": false }
+]

@@ -1,0 +1,17 @@
+{
+  "name": "luma-mcp-mock",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "http": "node server.js --http",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "ajv": "^8.20.0"
+  }
+}

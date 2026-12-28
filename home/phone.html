@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#1a2142">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Luma">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<title>Luma</title>
+<style>
+  /* One screen for every app. The backdrop is one still, already soft picture of the projector's photo, so nothing
+     has to be blurred while a thumb moves. */
+  :root { color-scheme: dark; --night: #161d3a; --key: rgba(255,255,255,.12); --down: rgba(255,217,160,.42); --edge: rgba(255,255,255,.2);
+    --text: #f4f5fb; --quiet: rgba(244,245,251,.74); --lamp: #ffd9a0; --ink: #2a1c06; --spare: 0px;
+    font: 500 17px/1.35 ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html { background: var(--night); }
+  html, body { height: 100%; margin: 0; overflow: hidden; color: var(--text); overscroll-behavior: none; }
+  p { margin: 0 0 14px; }
+  button, input { font: inherit; color: inherit; border: 0; margin: 0; padding: 0; }
+  button { background: var(--key); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+  button:active, button.lit { background: var(--down); }
+  :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+  svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+    stroke-linejoin: round; display: block; margin: auto; pointer-events: none; }
+  #photo { position: fixed; inset: -40px; z-index: -1; background: var(--night) center/100% 100%; filter: blur(22px); }
+  #photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(16,21,46,.38), rgba(16,21,46,.62)); }
+
+  main { max-width: 440px; height: calc(min(100%, 100dvh) - var(--spare)); max-height: 960px; margin: auto; display: flex; flex-direction: column; gap: 12px;
+    padding: calc(6px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom)); }
+  header { display: flex; align-items: center; min-height: 46px; gap: 4px; }
+  #said { flex: 1; min-width: 0; margin: 0; font-size: 22px; font-weight: 700; }
+  #said.note { font-size: 16px; font-weight: 500; line-height: 1.25; }
+  header button { width: 44px; height: 44px; border-radius: 50%; background: none; color: var(--quiet); }
+  #pair { margin: auto 0; }
+  #pair h2 { font-size: 28px; margin-bottom: 18px; } #pair li { margin-bottom: 12px; font-size: 18px; }
+  #typing { display: grid; gap: 12px; }
+  #pair input, .wide { width: 100%; min-height: 56px; border-radius: 16px; padding: 0 18px; background: var(--key); }
+  #pair #type { min-height: 44px; padding: 0; background: none; color: var(--quiet); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+  #typing button { min-height: 56px; border-radius: 28px; background: var(--lamp); color: var(--ink); font-weight: 700; }
+
+  /* The apps stay at hand while the remote is in use. */
+  #apps { flex: none; display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 4px 16px; scrollbar-width: none; }
+  #apps::-webkit-scrollbar { display: none; }
+  #apps button { flex: none; width: 104px; height: 58px; border-radius: 13px; font-size: 13px; font-weight: 600; line-height: 1.15;
+    background-size: cover; background-position: center; }
+  #apps button.on { box-shadow: 0 0 0 3px var(--lamp); }
+  #apps button:active { opacity: .6; }
+
+  #remote { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
+  #ask { flex: none; display: flex; background: var(--key); border-radius: 26px; }
+  #ask:focus-within { box-shadow: 0 0 0 2px var(--lamp); }
+  #words { flex: 1; min-width: 0; height: 52px; padding: 0 0 0 20px; background: none; outline: none; appearance: none; -webkit-appearance: none; }
+  input::placeholder { color: var(--quiet); opacity: 1; }
+  #mic { width: 52px; height: 52px; border-radius: 50%; background: var(--lamp); color: var(--ink); }
+  #need { flex: none; margin: 0 6px; font-size: 15px; line-height: 1.35; }
+
+  /* The projector's screen in small. */
+  #pad { position: relative; flex: none; width: 100%; aspect-ratio: 16/9; border-radius: 22px; overflow: hidden; touch-action: none;
+    background: rgba(10,14,34,.42); box-shadow: inset 0 0 0 1px var(--edge); user-select: none; -webkit-user-select: none; cursor: pointer; }
+  #tiles i { position: absolute; border-radius: 6px; background: rgba(255,255,255,.17); }
+  #tiles i.on { background: rgba(255,217,160,.5); box-shadow: 0 0 0 2px var(--lamp); }
+  #pad-how { position: absolute; inset: auto 0 10px; margin: 0; text-align: center; font-size: 14px; color: var(--quiet); pointer-events: none; }
+  #pad.used #pad-how { display: none; }
+  #light { position: absolute; left: 0; top: 0; width: 150px; height: 150px; margin: -75px; border-radius: 50%; opacity: 0;
+    pointer-events: none; will-change: transform; background: radial-gradient(closest-side, rgba(255,217,160,.8), rgba(255,190,120,.25) 50%, transparent); }
+  #light.on { opacity: 1; }
+
+  #arrows { flex: 1; min-height: 0; max-height: 360px; display: grid; gap: 8px; grid: 1fr 1.15fr 1fr / 1fr 1.25fr 1fr;
+    grid-template-areas: ". up ." "left ok right" ". down ."; }
+  #arrows button { border-radius: 20px; touch-action: none; min-height: 0; }
+  #arrows svg { width: 30px; height: 30px; stroke-width: 2.6; }
+  #arrows .up { grid-area: up; } #arrows .down { grid-area: down; } #arrows .left { grid-area: left; } #arrows .right { grid-area: right; }
+  #arrows .ok { grid-area: ok; background: rgba(255,255,255,.88); color: var(--night); font-weight: 700; font-size: 20px; }
+  #arrows .ok.lit, #arrows .ok:active { background: var(--lamp); }
+  .keys { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 54px; gap: 10px; }
+  .keys > button { border-radius: 27px; font-weight: 600; }
+  #volume { grid-column: 1 / -1; position: relative; border-radius: 27px; overflow: hidden; background: var(--key); touch-action: none; cursor: grab; }
+  #level { position: absolute; inset: 0; background: rgba(255,255,255,.82); transform-origin: left; transform: scaleX(.5); }
+  #volume svg { position: absolute; left: 18px; top: 14px; stroke: #8c8fa6; }
+  #remote[data-step=video] #ask, #remote[data-step=video] #need, #remote[data-step=video] #pad, #remote[data-step=find] #video, #remote[data-step=find] #to-find, #remote[data-step=video] #to-video { display: none; }
+
+  dialog { width: 100%; max-width: 440px; max-height: 82dvh; margin: auto auto 0; border: 0; border-radius: 28px 28px 0 0;
+    padding: 20px 18px calc(24px + env(safe-area-inset-bottom) + var(--spare)); background: #2a3157; color: var(--text); overflow-y: auto; overscroll-behavior: contain; }
+  dialog::backdrop { background: rgba(10,13,30,.55); }
+  @media (max-height: 700px) { main { gap: 8px; } #remote { gap: 8px; } #apps button { width: 84px; height: 47px; } .keys { grid-auto-rows: 44px; gap: 8px; }
+    #volume svg { top: 9px; } #pad { width: 72%; margin: 0 auto; } #arrows { gap: 5px; } #words, #mic { height: 44px; } }
+  h2 { font-size: 20px; margin: 0; } h3 { font-size: 17px; margin: 26px 0 8px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .top button { width: 44px; height: 44px; border-radius: 50%; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .two { grid-template-columns: 1fr 1fr; margin-bottom: 14px; }
+  .wide { font-weight: 600; min-height: 52px; }
+  .wide:disabled { opacity: .55; }
+  ol { margin: 0 0 14px; padding-left: 22px; } li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div id="photo"></div>
+<main>
+  <header>
+    <p id="said" role="status">Luma</p>
+    <button id="power" aria-label="Open the projector's power menu" hidden><svg viewBox="0 0 24 24"><path d="M12 3v9M7 6.500a7.500 7.500 0 1 0 10 0"/></svg></button>
+    <button id="setup-open" aria-label="Set up this phone" hidden><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  </header>
+
+  <form id="pair" hidden>
+    <h2>Scan to add this phone</h2>
+    <ol>
+      <li>On the projector, open Luma and choose <b>Connections</b>.</li>
+      <li>Open this phone's <b>Camera</b> app and point it at the QR code.</li>
+      <li>Tap the link that appears.</li>
+    </ol>
+    <button type="button" id="type">Type a code instead</button>
+    <div id="typing" hidden>
+    <input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="6-digit code" aria-label="Code" required>
+    <input id="name" maxlength="30" autocomplete="off" placeholder="Name, such as Sam's iPhone" aria-label="Name for this phone" required>
+    <button>Add this phone</button>
+    </div>
+  </form>
+
+  <nav id="apps" aria-label="Apps" hidden></nav>
+  <div id="remote" data-step="find" hidden>
+    <form id="ask">
+      <input id="words" type="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" maxlength="100" aria-label="Search" required>
+      <button type="button" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+    </form>
+    <p id="need" hidden>To search here, open Connections in Luma on the projector and choose <b>Allow search in other apps</b>.</p>
+    <div id="pad" role="button" tabindex="0" aria-label="The projector's screen. Slide to choose, tap for OK.">
+      <div id="tiles"></div>
+      <div id="light"></div>
+      <p id="pad-how">Slide to choose, tap for OK</p>
+    </div>
+    <div id="arrows" role="group" aria-label="Arrows">
+      <button data-key="up" class="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+      <button data-key="left" class="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button data-key="ok" class="ok">OK</button>
+      <button data-key="right" class="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button data-key="down" class="down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    </div>
+    <div class="keys" id="video">
+      <button data-do="skip-back" aria-label="Back 10 seconds">−10 s</button>
+      <button data-do="play-pause" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 6v12l8-6zM15 6v12M20 6v12"/></svg></button>
+      <button data-do="skip-forward" aria-label="Forward 10 seconds">+10 s</button>
+      <div id="volume" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div id="level"></div>
+        <svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg>
+      </div>
+    </div>
+    <div class="keys">
+      <button data-key="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-2"/></svg></button>
+      <button data-key="home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
+      <button id="step" aria-label="Video controls and volume"><svg viewBox="0 0 24 24" id="to-video"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg><svg viewBox="0 0 24 24" id="to-find"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></svg></button>
+    </div>
+  </div>
+</main>
+
+<dialog id="mac" aria-label="Mac screen">
+  <div class="top"><h2>Show your Mac's screen</h2><button data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <ol>
+    <li>Keep the Mac on the same Wi-Fi as the projector.</li>
+    <li>On the Mac, open <b>Control Center</b>, then <b>Screen Mirroring</b>.</li>
+    <li>Choose the name that starts with <b>EShare</b>.</li>
+  </ol>
+  <p>To stop, choose the same name again.</p>
+</dialog>
+
+<dialog id="wall" aria-label="Wallpaper">
+  <div class="top"><h2>Wallpaper</h2><button data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p id="place"></p>
+  <div class="grid two">
+    <button id="photo-next" class="wide">Next place</button>
+    <button id="photo-keep" class="wide">Keep this one</button>
+  </div>
+  <p style="color:var(--quiet);font-size:14px">New places come from Wikimedia Commons. Photos are cropped to fit.</p>
+</dialog>
+
+<dialog id="setup" aria-label="Set up this phone">
+  <div class="top"><h2>Set up this phone</h2><button data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="screen-off" hidden>
+    <h3>Search inside other apps</h3>
+    <p>On the projector, open <b>Connections</b> in Luma, choose <b>Allow search in other apps</b>, and turn on “Luma: search and
+      marker in other apps”. It also frames the selected item.</p>
+  </div>
+  <h3>Open Luma like an app</h3>
+  <button id="icon" class="wide">Prepare the icon</button>
+  <p id="icon-how" style="margin-top:14px" hidden>Now tap your browser's <b>Share</b> button and choose
+    <b>Add to Home Screen</b>. The icon holds this phone's key, so don't share the page's address.</p>
+  <h3>Speak to the projector</h3>
+  <p>The microphone button and Siri use one shortcut named Ask Projector. Add it once on this iPhone. Then say “play Arijit Singh
+    songs”, “open Prime Video” or “volume up”.</p>
+  <ol>
+    <li>Copy the description, paste it where the Shortcuts app lets you describe a shortcut, and create it.</li>
+    <li>Copy your private link and paste it over the address in the new shortcut.</li>
+  </ol>
+  <div class="grid two">
+    <button id="copy-description" class="wide">Copy description</button>
+    <button id="copy-link" class="wide">Copy private link</button>
+  </div>
+  <p id="copied" role="status"></p>
+  <p>Don't share the link. It works like a key to your projector.</p>
+  <h3>Check the projector</h3>
+  <button id="health" class="wide">Check speed and memory</button>
+  <p id="health-said" role="status" style="margin-top:14px"></p>
+</dialog>
+
+<script>
+const VERSION = '{{version}}';
+const $ = id => document.getElementById(id);
+// A Home Screen icon has its own storage, so its address carries the key.
+if (location.hash.startsWith('#key=')) localStorage.setItem('luma-key', location.hash.slice(5));
+let key = localStorage.getItem('luma-key');
+let state;
+const HOME = { action: '', name: 'Luma Home', video: true };
+let front = HOME; // What the projector shows.
+
+/**
+ * An icon from before 0.23 asked for a page behind the status bar. Some iPhones then start the page below the bar, but
+ * still make it as high as the whole screen, which cuts off the bottom. The page cannot see where it starts, so it
+ * leaves that much free. A new icon opens below the bar, and is not as high as the screen.
+ */
+function fit() {
+  const whole = navigator.standalone && innerWidth < innerHeight && innerHeight >= screen.height - 1;
+  document.documentElement.style.setProperty('--spare', whole ? '62px' : '0px');
+}
+fit();
+addEventListener('resize', fit);
+addEventListener('pageshow', fit);
+
+let quiet;
+function say(text, stay) {
+  clearTimeout(quiet);
+  $('said').textContent = text || front.name;
+  $('said').className = text ? 'note' : '';
+  if (text && !stay) quiet = setTimeout(say, 5000);
+}
+async function ask(method, path, body) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 20000);
+  try {
+    const reply = await fetch(path, { method, body, signal: stop.signal, cache: 'no-store',
+      headers: key ? { Authorization: 'Bearer ' + key } : {} });
+    return { status: reply.status, text: /^\/(art\/|photo)/.test(path) && reply.ok ? await picture(reply) : await reply.text() };
+  } catch (e) {
+    return { status: 0, text: "Can't reach the projector. Check that it is on and on the same Wi-Fi." };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function picture(reply) {
+  const blob = await reply.blob();
+  return new Promise(done => {
+    const reader = new FileReader();
+    reader.onload = () => done(reader.result);
+    reader.readAsDataURL(blob);
+  });
+}
+function answer(reply) {
+  if (reply.status === 401) forget(reply.text);
+  else say(reply.text, reply.status !== 200);
+}
+async function act(action, body) {
+  lookSoon(1500);
+  answer(await ask('POST', '/do/' + action, body));
+}
+
+// Every tap leaves at once instead of waiting for the reply to the one before. The number lets the projector press them
+// in order, and the time lets it drop those that the Wi-Fi held too long.
+const RUN = Math.random().toString(36).slice(2);
+const MOST = 4; // Safari opens six connections at most. Two stay free for everything else.
+let number = 0;
+let travelling = 0;
+let waiting = [];
+const OPPOSITE = { left: 'right', right: 'left', up: 'down', down: 'up' };
+function press(name) {
+  if (OPPOSITE[name]) guess(name);
+  if (waiting.length && OPPOSITE[waiting[waiting.length - 1]] === name) waiting.pop(); // Back and forth cancels out.
+  else if (waiting.length < 8) waiting.push(name);
+  sendTaps();
+}
+async function sendTaps() {
+  if (!waiting.length || travelling >= MOST) return;
+  const keys = waiting;
+  waiting = [];
+  travelling++;
+  const reply = await ask('POST', '/do/keys', JSON.stringify({ keys, run: RUN, n: ++number, at: Math.round(performance.now()) }));
+  travelling--;
+  if (reply.status !== 200 || reply.text) answer(reply);
+  if (reply.status !== 200) waiting = [];
+  sendTaps();
+  lookSoon(500);
+}
+
+// The pad has the shape of the projector's screen. When the app shows Luma its tiles, sliding picks the tile under the
+// thumb, in one request however far it is. Other apps get one arrow step for each stretch of the slide. A tap is OK.
+const STEP = 52;
+let boxes = []; // Each tile as [left, top, right, bottom], in thousandths of the screen.
+let picked = -1;
+let from = null;
+let slid = false;
+function showTiles(list, on) {
+  if (JSON.stringify(list) !== JSON.stringify(boxes)) {
+    $('tiles').replaceChildren(...list.map(b => {
+      const mark = document.createElement('i');
+      mark.style.cssText = `left:${b[0] / 10}%;top:${b[1] / 10}%;width:${(b[2] - b[0]) / 10}%;height:${(b[3] - b[1]) / 10}%`;
+      return mark;
+    }));
+    boxes = list;
+    picked = -1;
+  }
+  pick(on);
+}
+function pick(i) {
+  const marks = $('tiles').children;
+  if (marks[picked]) marks[picked].className = '';
+  if (marks[i]) marks[i].className = 'on';
+  picked = i;
+}
+function nearest(x, y) {
+  let best = -1, least = Infinity;
+  boxes.forEach((b, i) => {
+    const far = Math.hypot(Math.max(b[0] - x, 0, x - b[2]) * 16 / 9, Math.max(b[1] - y, 0, y - b[3]));
+    if (far < least) { least = far; best = i; }
+  });
+  return best;
+}
+// Shows where an arrow probably leads before the projector answers. The next look corrects it.
+function guess(name) {
+  if (!boxes[picked]) return;
+  const middle = b => [(b[0] + b[2]) / 2 * 16 / 9, (b[1] + b[3]) / 2];
+  const [x, y] = middle(boxes[picked]);
+  let best = picked, least = Infinity;
+  boxes.forEach((b, i) => {
+    const [bx, by] = middle(b);
+    const ahead = { left: x - bx, right: bx - x, up: y - by, down: by - y }[name];
+    const aside = name === 'left' || name === 'right' ? Math.abs(by - y) : Math.abs(bx - x);
+    if (i !== picked && ahead > 15 && ahead + 3 * aside < least) { least = ahead + 3 * aside; best = i; }
+  });
+  pick(best);
+}
+// Only the newest place matters, so places passed on the way are never sent late.
+let pointing = false;
+let place = null;
+let okAfter = false;
+async function point(x, y) {
+  place = { x, y };
+  if (pointing) return;
+  pointing = true;
+  while (place) {
+    const next = { ...place, run: RUN, n: ++number, at: Math.round(performance.now()) };
+    place = null;
+    if (okAfter) { okAfter = false; setTimeout(() => press('ok')); }
+    const reply = await ask('POST', '/do/point', JSON.stringify(next));
+    if (reply.status !== 200) { place = null; answer(reply); }
+    else if (reply.text === 'no' && !place) say('The app does not let Luma go there. Use the arrows.');
+  }
+  pointing = false;
+  lookSoon(400);
+}
+function glow(event) {
+  const box = $('pad').getBoundingClientRect();
+  $('light').style.transform = `translate(${event.clientX - box.left}px, ${event.clientY - box.top}px)`;
+  return box;
+}
+$('pad').addEventListener('pointerdown', event => {
+  from = { x: event.clientX, y: event.clientY, reach: 14 };
+  slid = false;
+  glow(event);
+  $('light').classList.add('on');
+  $('pad').setPointerCapture(event.pointerId);
+});
+$('pad').addEventListener('pointermove', event => {
+  if (!from) return;
+  const box = glow(event);
+  const x = event.clientX - from.x;
+  const y = event.clientY - from.y;
+  if (!slid && Math.hypot(x, y) < 14) return;
+  slid = true;
+  $('pad').classList.add('used');
+  if (boxes.length) {
+    const i = nearest((event.clientX - box.left) / box.width * 1000, (event.clientY - box.top) / box.height * 1000);
+    if (i === picked) return;
+    pick(i);
+    point(Math.round((boxes[i][0] + boxes[i][2]) / 2), Math.round((boxes[i][1] + boxes[i][3]) / 2));
+    return;
+  }
+  if (Math.max(Math.abs(x), Math.abs(y)) < from.reach) return;
+  press(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : (y > 0 ? 'down' : 'up'));
+  from = { x: event.clientX, y: event.clientY, reach: STEP };
+});
+for (const end of ['pointerup', 'pointercancel']) {
+  $('pad').addEventListener(end, () => {
+    const tap = from && !slid && end === 'pointerup';
+    from = null;
+    $('light').classList.remove('on');
+    if (!tap) return;
+    $('pad').classList.add('used');
+    if (place) okAfter = true; // OK belongs to the tile just chosen, so it leaves right after that place.
+    else press('ok');
+  });
+}
+
+// Buttons act when the finger lands. Holding an arrow repeats it.
+let holding;
+document.querySelectorAll('[data-key]').forEach(b => {
+  const name = b.dataset.key;
+  const go = () => { press(name); if (name === 'home') show(HOME); };
+  b.addEventListener('pointerdown', event => {
+    if (event.button) return;
+    b.classList.add('lit');
+    go();
+    clearInterval(holding);
+    if (OPPOSITE[name]) holding = setTimeout(() => { holding = setInterval(go, 260); }, 450);
+  });
+  for (const end of ['pointerup', 'pointercancel', 'pointerleave']) {
+    b.addEventListener(end, () => { b.classList.remove('lit'); clearInterval(holding); });
+  }
+  b.addEventListener('click', event => { if (event.detail === 0) go(); }); // Keyboards and screen readers.
+  b.addEventListener('contextmenu', event => event.preventDefault());
+});
+// On a computer, the keyboard is the remote.
+const KEYBOARD = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'ok', Escape: 'back', Backspace: 'back' };
+addEventListener('keydown', event => {
+  if ($('remote').hidden || document.querySelector('dialog[open]') || event.target.matches('input')
+    || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.target.matches('button') && (event.key === 'Enter' || event.key === ' ')) return;
+  if (event.key === ' ') act('play-pause');
+  else if (KEYBOARD[event.key]) press(KEYBOARD[event.key]);
+  else return;
+  event.preventDefault();
+});
+
+// The apps, and which one is in front. A choice shows at once. The projector's word counts again a little later.
+let trust = 0;
+let playing = '';
+function choose(app) {
+  trust = performance.now() + 7000;
+  show(app);
+  act(app.action);
+  for (const wait of [3000, 7200]) setTimeout(look, wait);
+}
+function show(app) {
+  if (app.action !== front.action) { playing = ''; showTiles([], -1); setStep('find'); }
+  front = app;
+  $('ask').hidden = !app.video;
+  $('words').placeholder = 'Search ' + (app.action ? app.name : 'YouTube');
+  $('need').hidden = !app.video || !app.action || state.screen || /youtube/.test(app.action);
+  for (const b of $('apps').children) b.classList.toggle('on', b.dataset.action === app.action);
+  if (!$('said').classList.contains('note')) say();
+}
+function setStep(step) {
+  $('remote').dataset.step = step;
+  $('step').setAttribute('aria-label', step === 'video' ? 'Search and touch area' : 'Video controls and volume');
+}
+let known = '';
+function showApps() {
+  const list = [...new Map([...state.apps, ...state.all_apps].map(a => [a.action, a])).values()];
+  if (JSON.stringify(list) === known) return;
+  known = JSON.stringify(list);
+  const more = [{ action: 'stock-home', name: 'HDMI' }, { action: 'settings', name: 'Settings' }];
+  const buttons = [...list, ...more].map(app => {
+    const b = document.createElement('button');
+    b.dataset.action = app.action;
+    b.textContent = app.name;
+    b.onclick = () => choose(app);
+    paint(b, app);
+    return b;
+  });
+  const wall = document.createElement('button');
+  wall.id = 'wall-open';
+  wall.textContent = 'Wallpaper';
+  wall.onclick = () => $('wall').showModal();
+  const mac = document.createElement('button');
+  mac.id = 'mac-open';
+  mac.textContent = 'Mac screen';
+  mac.onclick = () => $('mac').showModal();
+  $('apps').replaceChildren(...buttons, mac, wall);
+  show(front);
+}
+function paint(b, app) {
+  const art = localStorage.getItem('art:' + app.action);
+  if (!art) return false;
+  b.style.backgroundImage = `url(${art})`;
+  b.textContent = '';
+  b.setAttribute('aria-label', app.name);
+  return true;
+}
+async function loadArt() {
+  for (const b of [...$('apps').children]) {
+    const action = b.dataset.action || '';
+    if (!action.startsWith('open/') || localStorage.getItem('art:' + action)) continue;
+    const reply = await ask('GET', '/art/' + action.slice('open/'.length));
+    if (reply.status !== 200) continue;
+    try { localStorage.setItem('art:' + action, reply.text); } catch (e) { continue; }
+    paint(b, { action, name: b.textContent });
+  }
+}
+
+// One look brings everything that changes: the app in front, whether it plays, the volume and the tiles.
+let looking = false;
+let soon;
+function lookSoon(wait) {
+  clearTimeout(soon);
+  soon = setTimeout(look, wait);
+}
+async function look() {
+  if (document.hidden || !key || !state || looking) return;
+  if (from || travelling || pointing || wanted !== null) return lookSoon(500);
+  looking = true;
+  const reply = await ask('GET', '/look');
+  looking = false;
+  if (reply.status === 401) return answer(reply);
+  // Something was pressed while this look travelled, so it may already be old. Another one follows.
+  if (reply.status !== 200 || from || travelling || pointing) return;
+  follow(JSON.parse(reply.text));
+}
+setInterval(look, 10000);
+function follow(now) {
+  if (!dragging && wanted === null) showVolume(now.volume);
+  if (state.screen !== now.screen) { state.screen = now.screen; showDetails(); show(front); }
+  const action = now.front.includes('.') ? 'open/' + now.front : now.front;
+  if (action !== front.action) {
+    if (performance.now() < trust) return;
+    const all = [HOME, ...state.apps, ...state.all_apps, { action: 'stock-home', name: 'HDMI' }, { action: 'settings', name: 'Settings' }];
+    show(all.find(a => a.action === action) || { action, name: 'Projector' });
+  }
+  if (now.media !== playing) {
+    if (now.media === 'playing' && document.activeElement !== $('words')) setStep('video');
+    else if (!now.media) setStep('find');
+    playing = now.media;
+  }
+  showTiles(now.tiles || [], now.on);
+}
+
+// Volume: drag anywhere on the bar. It moves from where it is, so a stray touch never makes it loud.
+let volume = 50;
+let dragging = null;
+let wanted = null;
+function showVolume(percent) {
+  volume = percent;
+  $('level').style.transform = `scaleX(${percent / 100})`;
+  $('volume').setAttribute('aria-valuenow', Math.round(percent));
+}
+async function sendVolume() {
+  const busy = wanted !== null;
+  wanted = Math.round(volume);
+  if (busy) return;
+  for (let sent = null; sent !== wanted;) {
+    sent = wanted;
+    const reply = await ask('POST', '/do/volume', JSON.stringify({ percent: sent }));
+    answer(reply);
+    if (reply.status !== 200) break;
+  }
+  wanted = null;
+}
+$('volume').addEventListener('pointerdown', event => {
+  dragging = { x: event.clientX, from: volume };
+  $('volume').setPointerCapture(event.pointerId);
+});
+$('volume').addEventListener('pointermove', event => {
+  if (!dragging) return;
+  const moved = (event.clientX - dragging.x) / $('volume').clientWidth * 100;
+  const next = Math.max(0, Math.min(100, dragging.from + moved));
+  if (Math.round(next) === Math.round(volume)) return;
+  showVolume(next);
+  say('Volume ' + Math.round(next) + '%', true);
+  sendVolume();
+});
+for (const end of ['pointerup', 'pointercancel']) $('volume').addEventListener(end, () => { dragging = null; });
+$('volume').addEventListener('keydown', event => {
+  const step = { ArrowRight: 7, ArrowUp: 7, ArrowLeft: -7, ArrowDown: -7 }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  event.stopPropagation();
+  showVolume(Math.max(0, Math.min(100, volume + step)));
+  sendVolume();
+});
+
+function forget(text) {
+  localStorage.clear();
+  history.replaceState(null, '', '/');
+  key = null;
+  for (const id of ['apps', 'remote', 'power', 'setup-open']) $(id).hidden = true;
+  $('pair').hidden = false;
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  say(text, true);
+}
+function showDetails() {
+  $('place').textContent = state.place.name ? state.place.name + '. ' + state.place.credit : 'Luma\'s own landscape';
+  $('photo-keep').textContent = state.kept ? 'Change every 30 min' : 'Keep this one';
+  $('screen-off').hidden = state.screen;
+}
+// The projector's photo, shrunk to a few points and stretched, is a soft backdrop that costs nothing to draw.
+function showPhoto() {
+  const soft = localStorage.getItem('luma-soft');
+  if (soft) $('photo').style.backgroundImage = `url(${soft})`;
+}
+async function loadPhoto() {
+  const file = state.place.file || 'luma';
+  if (localStorage.getItem('luma-soft-file') === file) return;
+  const reply = await ask('GET', '/photo');
+  if (reply.status !== 200) return;
+  const image = new Image();
+  image.src = reply.text;
+  await image.decode();
+  const small = document.createElement('canvas');
+  small.width = 18;
+  small.height = 32;
+  const wide = image.height * 9 / 16;
+  small.getContext('2d').drawImage(image, (image.width - wide) / 2, 0, wide, image.height, 0, 0, 18, 32);
+  localStorage.setItem('luma-soft', small.toDataURL());
+  localStorage.setItem('luma-soft-file', file);
+  showPhoto();
+}
+function ready() {
+  $('pair').hidden = true;
+  $('apps').hidden = $('remote').hidden = $('power').hidden = $('setup-open').hidden = false;
+  showDetails();
+  showApps();
+}
+// Shows the remote at once from the last visit, then checks with the projector.
+async function load() {
+  key ||= localStorage.getItem('luma-key'); // Scanning may have added this phone in another tab.
+  if (!key) { $('pair').hidden = false; return; }
+  const before = localStorage.getItem('luma-state');
+  if (before && !state) {
+    state = JSON.parse(before);
+    showPhoto();
+    ready();
+  }
+  const reply = await ask('GET', '/state');
+  if (reply.status !== 200) return answer(reply);
+  state = JSON.parse(reply.text);
+  // The phone keeps this page, so it opens at once. After an update of Luma it fetches the new one, once.
+  if (state.version && state.version !== VERSION && sessionStorage.getItem('luma-new') !== state.version) {
+    sessionStorage.setItem('luma-new', state.version);
+    return location.reload();
+  }
+  localStorage.setItem('luma-state', reply.text);
+  localStorage.removeItem('luma-photo'); // From versions before 0.14.
+  ready();
+  if (!state.keys) say('To use the arrows, turn on “Luma: Home button and phone remote” in the projector\'s Accessibility settings.', true);
+  else if ($('said').textContent.startsWith("Can't reach")) say();
+  follow(state.now);
+  await loadArt();
+  await loadPhoto();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setInterval(() => { if (!document.hidden && key) load(); }, 10 * 60000);
+
+function copy(text, done) {
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.readOnly = true;
+  box.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+  $('setup').append(box);
+  box.select();
+  box.setSelectionRange(0, 9999);
+  const copied = document.execCommand('copy');
+  box.remove();
+  $('copied').textContent = copied ? done : 'Copying is not allowed in this browser. Try Safari.';
+}
+
+const DESCRIPTION = `Create a shortcut named "Ask Projector".
+1. Dictate text and stop listening after a pause.
+2. Get contents of the URL http://luma.local:8765/ using the POST method. Set the request body to JSON with one text field. The key is "text" and the value is the dictated text.
+3. Speak the contents of the URL.
+Do not add any other steps, menus or confirmations.`;
+
+document.querySelectorAll('[data-do]').forEach(b => { b.onclick = () => act(b.dataset.do); });
+document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+document.querySelectorAll('dialog').forEach(d => { d.onclick = event => { if (event.target === d) d.close(); }; });
+$('step').onclick = () => setStep($('remote').dataset.step === 'video' ? 'find' : 'video');
+// Only Android's own menu can shut the projector down. The choice there is made with the arrows.
+$('power').onclick = () => { setStep('find'); act('power-menu'); };
+$('setup-open').onclick = () => $('setup').showModal();
+$('copy-description').onclick = () => copy(DESCRIPTION, 'Copied the description.');
+$('copy-link').onclick = () => copy(location.origin + '/siri/' + key + '/ask', 'Copied your private link.');
+for (const [id, action] of [['photo-next', () => 'photo-next'], ['photo-keep', () => state.kept ? 'photo-change' : 'photo-keep']]) {
+  $(id).onclick = async () => {
+    $('place').textContent = 'One moment…';
+    $(id).disabled = true;
+    const reply = await ask('POST', '/do/' + action());
+    $(id).disabled = false;
+    await load();
+    if (reply.status !== 200) $('place').textContent = reply.text;
+  };
+}
+$('health').onclick = async () => {
+  const safe = getComputedStyle(document.querySelector('main')).paddingTop;
+  $('health-said').textContent = (await ask('GET', '/health')).text
+    + ` Page ${innerWidth} by ${innerHeight}, screen ${screen.height}, top ${safe}${navigator.standalone ? ', from the icon' : ''}.`;
+};
+$('icon').onclick = () => {
+  history.replaceState(null, '', '#key=' + key);
+  $('icon-how').hidden = false;
+};
+// Browsers give the microphone only to encrypted pages, and Luma's page is not one. Apple's Shortcuts may listen.
+$('mic').onclick = () => {
+  if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) location.href = 'shortcuts://run-shortcut?name=Ask%20Projector';
+  else $('words').focus();
+};
+$('ask').onsubmit = event => {
+  event.preventDefault();
+  const words = $('words').value;
+  $('words').blur();
+  say('Searching…', true);
+  act('search', JSON.stringify({ text: words, app: front.action.slice('open/'.length) }));
+  for (const wait of [4000, 9000]) setTimeout(look, wait);
+};
+$('type').onclick = () => { $('type').hidden = true; $('typing').hidden = false; $('code').focus(); };
+$('pair').onsubmit = async event => {
+  event.preventDefault();
+  const problem = await pair($('code').value.trim(), $('name').value);
+  if (problem) say(problem, true);
+};
+async function pair(code, name, scan) {
+  // The Wi-Fi may lose the answer after the projector has added the phone. The same attempt gets the same key again.
+  const attempt = [...crypto.getRandomValues(new Uint32Array(4))].map(n => n.toString(36)).join('-');
+  let reply;
+  for (let tries = 0; tries < 3; tries++) {
+    reply = await ask('POST', '/pair', JSON.stringify({ code, name, scan, attempt }));
+    if (reply.status) break;
+  }
+  if (reply.status !== 200) return reply.text;
+  key = JSON.parse(reply.text).key;
+  localStorage.setItem('luma-key', key);
+  say('This phone is added.');
+  load();
+}
+// The square on the projector opens this page with its code after the #. A phone that is already added keeps its key.
+async function start() {
+  const code = /^#(\d{6})$/.exec(location.hash)?.[1];
+  if (code) history.replaceState(null, '', '/');
+  if (code && (!key || (await ask('GET', '/state')).status === 401)) {
+    say('Adding this phone…', true);
+    const problem = await pair(code, /Android/.test(navigator.userAgent) ? 'Android phone' : 'iPhone', true);
+    if (!problem) return;
+    forget(problem.startsWith('That code') ? 'That QR code has changed. Point the camera at the one on the projector now.' : problem);
+    return;
+  }
+  load();
+}
+window.addEventListener('hashchange', start);
+start();
+</script>
+</body>
+</html>

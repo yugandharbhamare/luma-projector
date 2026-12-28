@@ -1,0 +1,13 @@
+{
+  "name": "luma",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The first projector to connect owns this slot. Change the name and deploy again to free the relay.
+  "vars": { "OWNER_SLOT": "luma-1" },
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "PROJECTOR", "class_name": "Projector" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Projector"] }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }]
+}

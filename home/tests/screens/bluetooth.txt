@@ -1,0 +1,11 @@
+FrameLayout||||[0,0][1280,720]|
+ ViewGroup|cl_bg|||[0,0][1280,720]|
+  TextView|deviceView|Bluetooth||[577,64][704,103]|
+  TextView|scanTextView|Device Scan||[366,127][914,187]|cfF
+  ImageView|refreshView|||[850,143][882,171]|
+  RecyclerView|deviceGridView|||[366,194][914,693]|f
+   ViewGroup|scaleVerticalGridLayout|||[366,194][914,254]|cf
+    ViewGroup||||[366,194][914,254]|f
+     ImageView|typeView|||[401,204][441,244]|
+     TextView|nameView|Speaker||[457,208][767,241]|
+     TextView|statusView|Connected||[783,210][879,238]|

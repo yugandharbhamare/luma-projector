@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luma Probe</title>
+<style>
+  body { font: 18px/1.4 -apple-system, system-ui, sans-serif; margin: 24px; background: #10161d; color: #fff }
+  button { font: inherit; padding: 14px 22px; border: 0; border-radius: 12px; background: #f2b872; color: #10161d }
+  button:disabled { opacity: .5 }
+  table { border-collapse: collapse; margin-top: 20px; width: 100% }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #33414f }
+</style>
+<h1>Luma Probe is here</h1>
+<p>This measures how fast the projector answers this phone. It takes about a minute. Keep this page open.</p>
+<button id="start">Start speed test</button>
+<p id="progress" role="status"></p>
+<div id="result"></div>
+<script>
+  const ROUNDS = 10, GAP_MS = 1200;
+  const kinds = { quiet: 'Projector quiet', stream: 'Projector sending ten times a second' };
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  const show = text => { document.getElementById('progress').textContent = text; };
+
+  async function ping() {
+    const started = performance.now();
+    const reply = await fetch('/ping-keep', { cache: 'no-store' });
+    const state = await reply.json();
+    return { ms: performance.now() - started, state };
+  }
+
+  /** Keeps reading, because an unread stream would fill up and stop. */
+  async function openStream() {
+    const stop = new AbortController();
+    const reply = await fetch('/stream', { cache: 'no-store', signal: stop.signal });
+    const reader = reply.body.getReader();
+    (async () => { while (!(await reader.read()).done); })().catch(() => {});
+    return stop;
+  }
+
+  document.getElementById('start').onclick = async event => {
+    event.target.disabled = true;
+    const times = { quiet: [], stream: [] };
+    let failed = 0, state = {}, done = 0;
+    // Two turns each, so that a slow minute doesn't count against only one of them.
+    for (const kind of ['quiet', 'stream', 'quiet', 'stream']) {
+      const stop = kind === 'stream' ? await openStream().catch(() => { failed++; }) : null;
+      await ping().catch(() => failed++); // Opens the connection.
+      for (let i = 0; i < ROUNDS; i++) {
+        await wait(GAP_MS);
+        try {
+          const answer = await ping();
+          times[kind].push(answer.ms);
+          state = answer.state;
+        } catch (error) { failed++; }
+        show(`${++done} of ${ROUNDS * 4}`);
+      }
+      stop?.abort();
+    }
+    const rows = Object.entries(kinds).map(([kind, label]) => {
+      const sorted = times[kind].sort((a, b) => a - b);
+      if (!sorted.length) return `<tr><td>${label}<td colspan="3">No answers`;
+      const slow = sorted.filter(ms => ms > 150).length;
+      return `<tr><td>${label}<td>${Math.round(sorted[sorted.length >> 1])} ms<td>${Math.round(sorted.at(-1))} ms<td>${slow} of ${sorted.length}`;
+    });
+    document.getElementById('result').innerHTML =
+      `<table><tr><th>Test<th>Typical<th>Slowest<th>Over 150 ms</tr>${rows.join('')}</table>
+       <p>Projector Wi-Fi: ${state.wifi ? `${state.wifi.frequency_mhz} MHz, ${state.wifi.speed_mbps} Mbps, ${state.wifi.signal_dbm} dBm` : 'unknown'}.
+       Low-delay Wi-Fi: ${state.fast_wifi ? 'on' : 'off'}. Failed: ${failed}. Please take a screenshot.</p>`;
+    show('Finished.');
+    event.target.disabled = false;
+  };
+</script>
+</html>

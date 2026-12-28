@@ -1,0 +1,155 @@
+{
+  "manifest_version": "0.3",
+  "name": "luma-projector",
+  "display_name": "Luma Projector",
+  "version": "0.9.0",
+  "description": "Control your Luma projector from Claude while this computer is on your home Wi-Fi.",
+  "author": {
+    "name": "Luma"
+  },
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server.mjs"
+      ],
+      "env": {
+        "YOUTUBE_API_KEY": "${user_config.youtube_api_key}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "get_status",
+      "description": "Open app, playback, sound, inputs, Wi-Fi and wallpaper"
+    },
+    {
+      "name": "get_capabilities",
+      "description": "What the projector can and cannot do"
+    },
+    {
+      "name": "get_screen_context",
+      "description": "Everything on screen that Luma can see"
+    },
+    {
+      "name": "list_screen_options",
+      "description": "The options on screen, numbered"
+    },
+    {
+      "name": "get_focused_element",
+      "description": "Which item is selected"
+    },
+    {
+      "name": "select_element",
+      "description": "Choose an item on the screen by its name"
+    },
+    {
+      "name": "scroll_to_element",
+      "description": "Select an item by its name without pressing OK"
+    },
+    {
+      "name": "navigate_to",
+      "description": "Go through menus by name, for example to Manual Keystone"
+    },
+    {
+      "name": "stop_navigation",
+      "description": "Stop moving through menus"
+    },
+    {
+      "name": "verify_screen",
+      "description": "Check that the projector shows what is expected"
+    },
+    {
+      "name": "find_videos",
+      "description": "List YouTube videos in the chat to choose from"
+    },
+    {
+      "name": "play_youtube",
+      "description": "Open one exact YouTube video"
+    },
+    {
+      "name": "play_saved_video",
+      "description": "Play one of your saved videos"
+    },
+    {
+      "name": "search",
+      "description": "Search inside YouTube or another app"
+    },
+    {
+      "name": "open",
+      "description": "Open an app, Home, HDMI or a settings page"
+    },
+    {
+      "name": "control_playback",
+      "description": "Pause, resume or skip 10 seconds"
+    },
+    {
+      "name": "get_playback_context",
+      "description": "How far the video is and how long it is"
+    },
+    {
+      "name": "seek_to",
+      "description": "Jump to a time in the video"
+    },
+    {
+      "name": "seek_by",
+      "description": "Jump forwards or backwards by any amount"
+    },
+    {
+      "name": "set_volume",
+      "description": "Set the volume"
+    },
+    {
+      "name": "set_sound",
+      "description": "Mute or unmute"
+    },
+    {
+      "name": "press_keys",
+      "description": "Arrows, OK, Back and Home"
+    },
+    {
+      "name": "scroll",
+      "description": "Move several steps in one direction"
+    },
+    {
+      "name": "type_text",
+      "description": "Type into the selected field"
+    },
+    {
+      "name": "set_wallpaper",
+      "description": "Next, saved or web wallpaper"
+    },
+    {
+      "name": "cast_screen",
+      "description": "Show this Mac on the projector, or stop"
+    },
+    {
+      "name": "open_power_menu",
+      "description": "Open the power menu, where you choose Power off"
+    },
+    {
+      "name": "connect_projector",
+      "description": "Pair with the code on the projector"
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin"
+    ],
+    "runtimes": {
+      "node": ">=20"
+    }
+  },
+  "user_config": {
+    "youtube_api_key": {
+      "type": "string",
+      "title": "YouTube key (optional)",
+      "description": "A free YouTube Data API key gives better video lists, up to 100 searches a day. Without it, Claude uses its own web search.",
+      "sensitive": true,
+      "required": false
+    }
+  }
+}

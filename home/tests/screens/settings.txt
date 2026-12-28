@@ -1,0 +1,37 @@
+FrameLayout||||[0,0][1280,720]|
+ View||||[0,0][1280,720]|s
+  View||||[0,0][1025,131]|
+   View||||[153,0][308,90]|cf
+    View||||[153,0][308,90]|
+   TextView||Network||[171,103][290,131]|
+   View||||[341,0][496,90]|cf
+    View||||[341,0][496,90]|
+   TextView||Bluetooth||[359,103][478,131]|
+   View||||[529,0][684,90]|cf
+    View||||[529,0][684,90]|
+   TextView||Input Source||[547,103][666,131]|
+   View||||[717,0][872,90]|cf
+    View||||[717,0][872,90]|
+   TextView||Google Account||[735,103][854,131]|
+  TextView||Display||[247,158][351,196]|
+  View||||[0,223][1280,412]|s
+   View||||[16,223][171,371]|cf
+    View||||[16,223][171,371]|
+   TextView||Projection Mode||[34,384][153,412]|
+   View||||[204,223][359,371]|cf
+    View||||[204,223][359,371]|
+   TextView||Focus And Trapezoid||[222,384][341,412]|
+   View||||[384,216][555,378]|cfF
+    View||||[384,223][555,378]|
+   TextView||Manual Keystone Correction||[410,384][598,412]|
+   View||||[580,223][735,371]|cf
+    View||||[580,223][735,371]|
+   TextView||Screen Zoom||[598,384][717,412]|
+  TextView||System Configurations||[247,439][571,477]|
+  View||||[0,504][1280,693]|s
+   View||||[153,504][308,652]|cf
+    View||||[153,504][308,652]|
+   TextView||Language||[171,665][290,693]|
+   View||||[717,504][872,652]|cf
+    View||||[717,504][872,652]|
+   TextView||Reset||[735,665][854,693]|

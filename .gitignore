@@ -1,0 +1,12 @@
+build/
+node_modules/
+*.keystore
+*.apk
+evidence/raw/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+signing/
+*.jks
+*.mcpb

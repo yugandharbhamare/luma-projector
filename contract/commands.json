@@ -1,0 +1,52 @@
+{
+  "version": "0.1.0",
+  "envelope": {
+    "request_id": "Unique string, 8 to 64 characters of A-Z a-z 0-9 _ -",
+    "command": "One of the command names below",
+    "args": "Object, no unknown keys",
+    "expires_at": "Device clock, epoch milliseconds, at most 30 seconds ahead. Not needed for get_status, which returns device_time_ms"
+  },
+  "states": ["accepted", "launched", "playing", "needs_input", "unknown", "offline", "failed"],
+  "commands": {
+    "get_status": {
+      "description": "Read whether the projector is connected, which actions it supports, and what it can observe about playback.",
+      "routes": ["local", "assistant"], "stage": 0, "read_only": true,
+      "args": { "type": "object", "properties": {}, "additionalProperties": false }
+    },
+    "play_video": {
+      "description": "Open one saved video on the projector. Only a later status with state \"playing\" confirms that the requested video is playing.",
+      "routes": ["local", "assistant"], "stage": 0, "read_only": false,
+      "args": {
+        "type": "object",
+        "properties": { "saved_id": { "type": "string", "pattern": "^[a-z0-9-]{1,64}$", "description": "ID of a saved video, for example sample-part-6" } },
+        "required": ["saved_id"], "additionalProperties": false
+      }
+    },
+    "media_control": {
+      "description": "Pause, resume or seek, only when the active session advertises that action.",
+      "routes": ["local", "assistant"], "stage": 0, "read_only": false,
+      "args": {
+        "type": "object",
+        "properties": {
+          "action": { "enum": ["pause", "resume", "seek"] },
+          "position_ms": { "type": "integer", "minimum": 0, "maximum": 86400000 }
+        },
+        "required": ["action"], "additionalProperties": false
+      }
+    },
+    "navigate": {
+      "description": "Send one named direction, OK, Back or Home.",
+      "routes": ["local"], "stage": 0, "read_only": false,
+      "args": {
+        "type": "object",
+        "properties": { "action": { "enum": ["up", "down", "left", "right", "ok", "back", "home"] } },
+        "required": ["action"], "additionalProperties": false
+      }
+    },
+    "open_app": { "description": "Launch a known app from an allowlist.", "routes": ["local", "assistant"], "stage": 2, "read_only": false },
+    "type_text": { "description": "Type into an ordinary search field.", "routes": ["local"], "stage": 3, "read_only": false },
+    "show_choices": { "description": "Show three to five numbered cards.", "routes": ["local", "assistant"], "stage": 6, "read_only": false },
+    "select_choice": { "description": "Pick from the current list revision.", "routes": ["local", "assistant"], "stage": 6, "read_only": false },
+    "clear_display": { "description": "Dismiss the result layer.", "routes": ["local", "assistant"], "stage": 6, "read_only": false }
+  }
+}

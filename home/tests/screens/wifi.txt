@@ -1,0 +1,12 @@
+FrameLayout||||[0,0][1280,720]|
+ FrameLayout|decor_title_container|||[830,0][1280,114]|
+  TextView|decor_title|Network & Internet||[860,34][1210,114]|
+ RecyclerView|list|||[830,114][1280,720]|fs
+  LinearLayout||||[830,114][1280,176]|cfF
+   TextView|title|Wi-Fi||[860,132][899,157]|
+   Switch|switch_widget|||[1152,128][1210,162]|kK
+  LinearLayout||||[830,176][1280,227]|
+   TextView|title|Available networks||[860,191][987,212]|
+  LinearLayout|||Home network,Connected,Wifi three bars.,Secure network|[830,227][1280,313]|cf
+   TextView|title|Home network||[920,247][1005,272]|
+   TextView|summary|Connected||[920,272][983,293]|
