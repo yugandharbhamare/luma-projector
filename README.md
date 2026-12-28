@@ -85,4 +85,7 @@ To go back, turn off the accessibility switch or uninstall Luma.
 | `docs/` | [Supported projectors](docs/supported-projectors.md), [porting](docs/porting.md), [status](docs/status.md), [decisions](docs/decisions.md) and device findings |
 | `evidence/` | Measurements from the tested projector |
 
+## Licence
+[MIT](LICENSE). The Mac app uses a method from [airplay-screen](https://github.com/drumandbytes/airplay-screen), also MIT ([its licence](mac/LICENSE-airplay-screen)). Wallpaper photos load from Wikimedia Commons and keep their own licences, which Luma shows with the photographer's name.
+
 Not affiliated with WZATCO, E GATE, Crossbeats, or any other company named here.
